@@ -1,19 +1,31 @@
-x = 1:100;
-var_1 = zeros(100, 1);
-var_2 = zeros(100, 1);
+%Tema MN 8 - Vatamanu Matei
 
-for i = 10:100
-    A = randn(i);
+clc; clear all; close all;
+
+x = logspace(1, 4, 50);
+var_1 = zeros(1, 50);
+var_2 = zeros(1, 50);
+
+opts.POSDEF = true;
+opts.SYM = true;
+
+idx=1;
+for i = x
+    A = randn(floor(i));
     A = A * (A');
-    b = randn(i, 1);
-    tic;
-    
-  
-    z = linsolve(A, b);
-    var_1(i) = toc;
+    b = randn(floor(i), 1);
 
     tic;
-    z = A\b;
-    var_2(i) = toc;
+    linsolve(A, b, opts);
+    var_1(idx) = toc;
+
+    tic;
+    A\b;
+    var_2(idx) = toc;
+    idx=idx+1;
     
 end
+disp(size(x))
+disp(size(var_2));
+figure;
+plot(x, var_1, "x", x, var_2, "o");
