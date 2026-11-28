@@ -1,3 +1,5 @@
+%Tema MN 8 - Vatamanu Matei
+
 x = 1:100;
 var_1 = zeros(100, 1);
 var_2 = zeros(100, 1);
