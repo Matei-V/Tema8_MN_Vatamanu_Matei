@@ -16,6 +16,7 @@ for i = x
         A = randn(i);
         A = A * (A');
         b = randn(i, 1);
+        
     
         tic;
         linsolve(A, b, opts);
@@ -32,3 +33,4 @@ disp(size(x))
 disp(size(var_2));
 figure;
 plot(x, var_1, "x", x, var_2, "o");
+legend("linsolve", "A\b");
