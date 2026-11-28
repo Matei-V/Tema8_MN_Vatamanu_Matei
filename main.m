@@ -14,7 +14,7 @@ for i = x
     s2=0;
     for j = 1:10
         A = randn(i);
-        A = A * (A');
+        A = A * (A') + 100*eye(i);
         b = randn(i, 1);
         
     
