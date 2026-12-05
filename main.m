@@ -10,24 +10,28 @@ opts.POSDEF = true;
 opts.SYM = true;
 
 idx = 1
+eps = 1e-13;
 
 for i = x
     A = randn(floor(i));
     A = A * (A') + 100*eye(floor(i));
     b = randn(floor(i), 1);
-        
+
     tic;
-    linsolve(A, b, opts);
+    x = linsolve(A, b, opts);
     var_1(idx) = toc;
 
     tic;
-    A\b;
-    
+    y = A\b;
+
     var_2(idx) = toc;
-    idx = idx + 1
+    if norm(x - y) >= eps
+        disp("Nu avem acelasi rezultat");
+    else 
+        idx = idx + 1
+    end
 end
-disp(size(x))
-disp(size(var_2));
+
 figure(1);
 plot(x, var_1, "x", x, var_2, "o");
 legend("linsolve", "A\b");
