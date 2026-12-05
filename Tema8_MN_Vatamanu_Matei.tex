@@ -1,0 +1,122 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[romanian]{babel}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\definecolor{codebg}{gray}{0.96}
+\definecolor{codeframe}{gray}{0.45}
+
+\renewcommand{\lstlistingname}{Lista}
+\lstset{
+  basicstyle=\ttfamily\fontsize{7.8}{9.1}\selectfont,
+  frame=single,
+  rulecolor=\color{codeframe},
+  backgroundcolor=\color{codebg},
+  framesep=3pt,
+  xleftmargin=2.2em,
+  framexleftmargin=1.8em,
+  numbers=left,
+  numberstyle=\tiny\color{codeframe},
+  numbersep=6pt,
+  showstringspaces=false,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  captionpos=t,
+  aboveskip=4pt,
+  belowskip=4pt
+}
+
+\title{Tema 8}
+\author{Vatamanu Matei}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Descrierea codului}
+
+Scopul programului este compararea timpului de execuție al funcției
+\texttt{linsolve}, cu opțiuni potrivite, cu timpul operatorului
+\texttt{A\textbackslash b}. Am testat 100 de
+valori ale dimensiunii, atât distribuite liniar între 10 și $10^3$, cât și logaritmic între 10 și $10^4$; pentru
+fiecare se rezolvă sistemul $Ax=b$ prin ambele metode și se verifică
+soluțiile. 
+
+\begin{lstlisting}[
+                   label={lst:cod}]
+%Tema MN 8 - Vatamanu Matei
+
+clc; clear; close all;
+
+x = logspace(1, 4, 100);
+var_1 = zeros(1, 100);
+var_2 = zeros(1, 100);
+
+opts.POSDEF = true;
+opts.SYM = true;
+
+idx = 1;
+eps = 1e-13;
+
+for i = x
+    A = randn(floor(i));
+    A = A * (A');
+    m = max(sum(abs(A), 2));
+    A = A + m*eye(floor(i));
+    b = randn(floor(i), 1);
+
+    tic;
+    ans1 = linsolve(A, b, opts);
+    var_1(idx) = toc;
+
+    tic;
+    ans2 = A\b;
+
+    var_2(idx) = toc;
+    
+    if norm(ans1 - ans2) >= eps
+        disp("Nu avem acelasi rezultat");
+    else 
+        idx = idx + 1;
+    end
+end
+
+figure(1);
+plot(x, var_1, "x", x, var_2, "o");
+legend("linsolve", "A\b");
+\end{lstlisting}
+
+\clearpage
+Matricea se construiește ca $A_0=RR^{T}$, unde $R$ are elemente normale
+standard. Fie $m$ cea mai mare sumă a valorilor absolute ale elementelor
+de pe o linie a lui $A_0$, adică
+\[
+  m=\max_i\sum_{j=1}^{n}|(A_0)_{ij}|,
+\]
+și fie $A=A_0+mI_n$. Produsul $A_0$ este simetric și pozitiv semidefinit,
+iar $m>0$, deci $A$ este pozitiv definită.
+Pentru fiecare linie $i$, $m$ este cel puțin suma valorilor absolute ale
+elementelor nediagonale, iar elementul diagonal devine $(A_0)_{ii}+m>m$;
+prin urmare,
+\[
+  (A_0)_{ii}+m > m \ge \sum_{j\neq i}|(A_0)_{ij}|,
+\]
+deci matricea este strict diagonal dominantă pentru orice dimensiune.
+Această proprietate asigură stabilitatea algoritmului și menține o condiționare bună.
+
+Opțiunile \texttt{opts.POSDEF = true} și \texttt{opts.SYM = true} declară
+că matricea este simetrică și pozitiv definită. Pe baza lor,
+\texttt{linsolve} folosește descompunerea Cholesky, fără a verifica
+proprietățile matricei; în lipsa opțiunilor, matricea ar fi tratată ca
+generală și s-ar folosi LU.
+
+Pentru fiecare sistem, soluțiile \texttt{ans1} și \texttt{ans2} sunt
+comparate prin norma diferenței, cu toleranța \texttt{eps = 1e-13}: dacă
+\texttt{norm(ans1 - ans2) >= eps}, programul afișează un mesaj, altfel
+incrementează \texttt{idx}. Timpii se măsoară cu \texttt{tic} și
+\texttt{toc}, iar la final \texttt{plot} compară cele două serii.
+
+\end{document}
