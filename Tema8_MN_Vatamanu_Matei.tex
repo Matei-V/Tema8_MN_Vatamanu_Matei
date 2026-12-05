@@ -7,10 +7,18 @@
 
 \definecolor{codebg}{gray}{0.96}
 \definecolor{codeframe}{gray}{0.45}
+\definecolor{codekw}{RGB}{0,70,140}
+\definecolor{codecomment}{RGB}{0,110,60}
+\definecolor{codestring}{RGB}{150,50,20}
 
 \renewcommand{\lstlistingname}{Lista}
 \lstset{
+  language=Matlab,
+  morestring=[b]",
   basicstyle=\ttfamily\fontsize{7.8}{9.1}\selectfont,
+  keywordstyle=\color{codekw}\bfseries,
+  commentstyle=\color{codecomment}\itshape,
+  stringstyle=\color{codestring},
   frame=single,
   rulecolor=\color{codeframe},
   backgroundcolor=\color{codebg},
